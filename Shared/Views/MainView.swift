@@ -9,11 +9,16 @@ import SwiftUI
 struct MainView: View {
 
     /// Named rather than inferred from position so `onExternalImport` can name the tab it needs forward.
-    private enum Screen {
+    /// Also the allowlist an `appstoreevent` universal link's `destination` query item can name — the raw
+    /// value *is* the wire format, so don't rename a case without updating the scheduler's links and AGENTS.md.
+    enum Screen: String {
         case palettes, pairs, color
     }
 
     @State private var selection: Screen = .palettes
+
+    @State private var showingEvent = false
+    @State private var eventTitle: String?
 
     /// The Color tab's scratch color, held here rather than in the tab so switching away and back doesn't
     /// reset it. It belongs to no palette, which is what `.scratch` tells the details view.
@@ -30,6 +35,22 @@ struct MainView: View {
             Tab("Color", systemImage: "circle", value: .color) {
                 ColorDetailsView(color: $scratchColor, colorSpace: .okLch, provenance: .scratch)
             }
+        }
+        .alert("Event Intro", isPresented: $showingEvent) {
+            Button("OK", role: .close) { }
+        } message: {
+            // The generic intro always shows; a link's title, if any, introduces it rather than replacing it.
+            if let eventTitle {
+                Text("\(eventTitle)\n\nNow let's celebrate by designing a color palette in the style using the new features!")
+            } else {
+                Text("Now let's celebrate by designing a color palette in the style using the new features!")
+            }
+        }
+        .onOpenURL { url in
+            guard let link = AppStoreEventLink.parse(url) else { return }
+            eventTitle = link.title
+            if let destination = link.destination { selection = destination }
+            showingEvent = true
         }
     }
 }

@@ -11,7 +11,6 @@ struct PaletteStudioApp: App {
 
     /// Set when the library couldn't be opened and the app is running on an empty in-memory store instead.
     @State private var libraryLoadFailed: Bool
-    @State private var showingEvent = false
 
     /// Named so the menu bar's New Window can open it after ⌘N was given to New Perfect Palette.
     static let mainWindowID = "main"
@@ -55,21 +54,10 @@ struct PaletteStudioApp: App {
     var body: some Scene {
         WindowGroup(id: Self.mainWindowID) {
             MainView()
-                .alert("Event Intro", isPresented: $showingEvent) {
-                    Button("OK", role: .close) { }
-                } message: {
-                    Text("Now let's celebrate by designing a color palette in the style using the new features!")
-                }
                 .alert("Couldn't Load Your Palettes", isPresented: $libraryLoadFailed) {
                     Button("OK", role: .close) { }
                 } message: {
                     Text("Your saved palettes weren't deleted, but they couldn't be opened right now. Anything you make before relaunching won't be saved. Don't delete the app — check for an update instead.")
-                }
-                .onOpenURL { url in
-                    // /palette3d/ is the slug from before the rename; published event links still use it.
-                    if url.path().hasSuffix("/appstoreevent") {
-                        showingEvent = true
-                    }
                 }
                 .screenshotModeStatus()
         }
